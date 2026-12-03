@@ -1,131 +1,111 @@
 # CRED Marketing & Lifecycle Retention Analytics
 
 **Prepared by:** Adarsh Kumar  
-**Portfolio:** Growth & Product Analytics  
-**Project:** Project 8 — CRED Marketing & Lifecycle Retention Analytics
+**Portfolio area:** Growth & Product Analytics  
+**Project type:** End-to-end synthetic analytics case study
 
-An end-to-end portfolio case study covering RFM segmentation, cohort retention, A/B experiment sizing, lifecycle CRM strategy, and incremental Contribution Margin 2 (CM2) modelling for a **synthetic population of 100,000 users**.
+An end-to-end portfolio project covering RFM segmentation, 60-day retention scenarios, lifecycle CRM strategy, experiment design, and contribution-margin economics for a **synthetic population of 100,000 users**.
 
-> **Data and interpretation note:** This is a synthetic portfolio simulation, not CRED internal data or a claim about CRED's actual performance. The headline outputs below are the figures supplied in the project brief. They should be treated as reported model outputs until the simulation script and input/output artefacts are committed and independently rerun.
+> **Data integrity:** This is an independently created portfolio simulation. It does not use CRED customer data, internal metrics, or confidential information. The financial and retention figures are illustrative scenario inputs/outputs, not measured business impact or causal lift.
 
-## Executive summary
+## Project deliverables
 
-The model brief describes a segmented CRM lifecycle intervention intended to address post-onboarding inactivity and reward fatigue among credit-card bill-payment users.
-
-| Metric | Reported value | Interpretation |
-|---|---:|---|
-| Simulated user base | 100,000 | Synthetic cohort; seed 42 |
-| Incremental orders | +80,005 | Modelled incremental orders |
-| Gross incremental CM2 | ₹60,00,375 | Before campaign spend |
-| CRM, wallet and messaging cost | ₹15,76,500 | Modelled campaign cost |
-| Net incremental CM2 | ₹44,23,875 | Gross CM2 less campaign cost |
-| Net campaign ROI | 280.5% | Net incremental CM2 / campaign cost |
-
-**Calculation check:** ₹60,00,375 − ₹15,76,500 = ₹44,23,875.  
-Net ROI = (₹44,23,875 / ₹15,76,500) × 100 ≈ **280.5%**.
-
-These figures are scenario outputs, not measured business results. Their validity depends on the assumptions and implementation in the pending simulation artefacts.
-
-## 1. Business problem and analytical objective
-
-The case study focuses on two lifecycle challenges:
-
-- Users becoming inactive after onboarding or an initial bill payment.
-- Reward fatigue, where repeated blanket cashback can increase costs without creating durable repeat behaviour.
-
-The proposed approach uses RFM-based segmentation to vary the intervention by customer value and activity. The financial model then compares incremental contribution with CRM, wallet and messaging costs.
-
-## 2. RFM segmentation and lifecycle strategy
-
-Users are grouped using **Recency (R), Frequency (F), and Monetary bill value (M)**.
-
-| Segment | Lifecycle interpretation | Proposed intervention |
-|---|---|---|
-| Champions | High R, high F, high M | Partner access, recognition and milestone streaks; avoid unnecessary cashback |
-| Loyal / Potential Loyalists | High or mid R with rising F | Autopay nudges and multi-bill habit-building |
-| At-Risk High-Value | Recency is declining, but historical monetary value is high | Time-bound bill-pay cashback, with a ₹75–₹150 cap, triggered at 35 days of inactivity |
-| Hibernating / Churned | Low R and low F | Low-cost push/email reactivation; avoid heavy wallet subsidies |
-
-The interventions are proposed strategies in the case study. Their actual effectiveness would need to be validated through controlled experiments.
-
-## 3. A/B experimentation and sample sizing
-
-The brief specifies a test of **60-day repeat bill-pay retention**.
-
-| Design element | Brief specification |
+| File | What it contains |
 |---|---|
-| Primary metric | 60-day repeat bill-pay retention |
-| Target sample | 17,500 users per arm |
-| Statistical power | 80% |
-| Significance level | α = 0.05 |
-| Target detectable lift | +2.5 percentage points |
-| Eligible users observed in each arm | Approximately 15,900 |
-| Reported MDE at observed arm size | Approximately 2.62 percentage points |
+| [Interactive dashboard](./index.html) | Executive KPIs, illustrative segment allocation, 60-day retention scenario, campaign-cost sensitivity simulator, and project caveats |
+| [Python simulation](./cred_retention_simulation.py) | Reproducible synthetic users, RFM scoring/segment assignment, randomized scenario-arm assignment, order and campaign-cost allocation, CSV/JSON outputs |
+| [PostgreSQL reference queries](./cred_rfm_analytics.sql) | 60-day RFM features, cohort retention, segment economics, and experiment-arm retention query templates |
+| [Google Apps Script deck generator](./create_cred_deck.gs) | Creates an editable 8-slide Google Slides summary |
 
-**Guardrails**
-- Redemption liability below 26.5% of gross CM2.
-- P95 notification opt-out rate below 1.2%.
+## Executive scenario
 
-The sample-size and MDE values are transcribed from the project brief. The underlying baseline retention rate, test assumptions, allocation method and sizing calculation are not included in the repository yet; therefore, the sizing has not been independently reproduced here.
+| Metric | Scenario value |
+|---|---:|
+| Synthetic user population | 100,000 |
+| Incremental orders allocated by the model | 80,005 |
+| Gross incremental CM2 | ₹60,00,375 |
+| Campaign cost | ₹15,76,500 |
+| Net incremental CM2 | ₹44,23,875 |
+| Net campaign ROI | 280.5% |
 
-## 4. Repository structure and deliverables
+**Calculation:** Net CM2 = ₹60,00,375 − ₹15,76,500 = ₹44,23,875. Net ROI = net CM2 ÷ campaign cost × 100 ≈ 280.5%.
 
-The intended project package is:
+These are calibrated scenario totals. The simulation allocates an assumed number of incremental order events to the treatment arm and allocates a scenario budget across treated users. This is not a causal experiment and must not be presented as CRED's actual performance.
 
-| File | Purpose | Repository status |
-|---|---|---|
-| `README.md` | Project overview, methodology and interpretation | Published |
-| `index.html` | Interactive executive dashboard with RFM, retention and ROI views | Published |
-| `cred_marketing_analytics_dashboard.html` | Alternate dashboard filename | Not added; `index.html` is the GitHub Pages entry point |
-| `cred_retention_simulation.py` | Reproducible synthetic simulation (seed 42, N=100,000) | Pending standalone file; a code excerpt is embedded in the dashboard |
-| `cred_rfm_analytics.sql` | SQL for RFM scoring, cohort retention and attribution | Pending standalone file; a query excerpt is embedded in the dashboard |
-| `create_cred_deck.gs` | Google Apps Script for an 8-slide executive deck | Pending source file |
+## Methodology
 
-## 5. Dashboard
+### 1. Synthetic user generation and RFM
 
-The project brief describes an interactive dashboard containing:
-- RFM segment distribution.
-- Cohort retention curve.
-- Incremental orders and CM2 summary.
-- ROI / CM2 sensitivity simulator.
+The Python script creates a seeded user population with:
+- Recency in days since the last simulated bill payment.
+- Frequency of bill payments in the 60-day observation window.
+- Average bill value as the monetary feature.
+- Quintile-based R, F, and M scores.
+- RFM segment labels derived from those scores using documented priority rules.
 
-**Dashboard URL supplied in the brief:**  
-[Open the interactive dashboard](https://adarshkumar9199.github.io/cred_marketing_analytics_dashboard/)
+The segment labels are model-generated classifications. The resulting segment populations are determined by the generated data and scoring rules; they are not forced to match fixed percentage targets.
 
-The dashboard source is committed as `index.html`. The supplied GitHub Pages URL still needs a browser-side deployment check before it can be guaranteed live.
+### 2. Retention scenario
 
-## 6. Methodology and reproducibility
+The dashboard shows a supplied illustrative control/treatment retention curve at D0, D15, D30, D45 and D60. It is a scenario comparison, not a retention curve calculated from the generated user-level order events in the Python script.
 
-The stated simulation setup is:
-- Population: 100,000 synthetic users.
-- Random seed: 42.
-- Analytical components: RFM segmentation, cohort retention, campaign lift, campaign costs and incremental CM2 / ROI.
+### 3. Campaign economics
 
-To reproduce the synthetic user table, install `numpy` and `pandas`, then run `python cred_retention_simulation.py`. The script writes CSV and JSON outputs to an `outputs/` folder. The SQL file is a PostgreSQL reference and documents expected source tables. The Apps Script creates an editable 8-slide presentation when run from script.google.com. The headline A/B sample-size claim still requires its baseline retention and test assumptions to be supplied before it can be independently verified.
+The model allocates a target number of incremental order events among treatment users, values each at an assumed ₹75 CM2, and distributes the campaign budget across treated users using segment cost weights. These are modelling assumptions used to demonstrate unit economics.
 
-The Python script creates a reproducible synthetic cohort and reconciles aggregate scenario totals by design. Its generated user-level allocation is a modelling mechanism, not evidence that a real campaign would produce the same lift. The A/B sample-size calculation remains a stated design assumption rather than a verified statistical result.
+### 4. SQL analysis
 
-## 7. Limitations
+The SQL file contains PostgreSQL query templates. It documents expected table structures and requires an authorized dataset with the referenced columns. The SQL is not executed against CRED systems and no source database is included.
 
-- All users and outcomes are synthetic; no CRED customer-level or internal company data is represented.
-- The supplied brief does not include the simulation code, source dataset, assumptions file or raw outputs.
-- Incremental orders, CM2 and ROI are modelled figures, not causal estimates from a live campaign.
-- The A/B sizing cannot be fully audited without the baseline rate and calculation inputs.
-- The proposed CRM interventions are hypotheses that require controlled testing and operational review.
+## Run the Python simulation
 
-## 8. Potential next steps
+Requirements: Python 3.10+ and NumPy and pandas.
 
-- Add and execute the Python simulation; reconcile its output with the summary table.
-- Add SQL queries and document the expected tables and columns.
-- Commit the dashboard and validate its charts against the simulation output.
-- Publish the 8-slide deck and include a link in this README.
-- Run sensitivity scenarios for cashback cost, repeat rate, incremental order volume and CM2 per order.
+Command:
+**python -m pip install numpy pandas**
 
----
+Then run:
+**python cred_retention_simulation.py**
 
-**Portfolio disclaimer:** This is an independently created, synthetic growth and product analytics case study for learning and portfolio demonstration. It is not affiliated with, endorsed by, or based on confidential information from CRED.
+Optional arguments:
+**python cred_retention_simulation.py --users 100000 --seed 42 --out outputs**
 
+The script writes:
+- outputs/synthetic_users.csv
+- outputs/retention_curve.csv
+- outputs/summary.json
 
-## Dashboard implementation notes
+The seed makes the generated data and scenario allocation reproducible for the same Python/library behaviour. Re-running the script is the appropriate way to verify the reported totals.
 
-The committed dashboard uses Chart.js from jsDelivr and includes RFM segment CM2, a 60-day retention comparison, a campaign-cost sensitivity slider, and embedded Python/SQL code excerpts. The embedded snippets are illustrative excerpts, not yet a separately executable and validated analytics pipeline. In particular, the Python excerpt includes a calibrated-totals comment rather than code that independently reconciles those totals; the standalone simulation and SQL files remain necessary for full reproducibility.
+## Dashboard interactions
+
+- Inspect the RFM lifecycle playbook.
+- Compare the illustrative 60-day retention curves.
+- Move the campaign-cost slider to see the effect on spend, net CM2, and net ROI.
+- Review the project code and methodology links.
+
+The segment contribution chart is explicitly an illustrative allocation and is not a segment-level output from the Python simulation. The retention chart is also a supplied scenario input rather than a user-level simulation result.
+
+## Experiment design: what remains unverified
+
+The project brief describes a 60-day repeat bill-pay retention test with a target of 17,500 users per arm, 80% power, α = 0.05, and a +2.5 percentage-point target MDE. The baseline retention rate and full calculation inputs are not included, so the sample-size claim has **not** been independently reproduced. Treat it as a proposed design assumption, not a validated statistical result.
+
+Suggested guardrails include reward liability as a share of gross CM2, notification opt-out rate, complaint rate, and incremental repeat bill-pay rate. Thresholds should be set using actual business constraints before a real test.
+
+## Limitations
+
+- All user records and outcomes are synthetic.
+- Scenario totals are calibrated assumptions, not measured CRED results.
+- The model does not establish causal campaign lift.
+- The dashboard's segment allocation and retention curve are illustrative and are not generated from the same user-level events.
+- SQL templates require a compatible PostgreSQL schema and authorized source data.
+- A/B sample sizing requires baseline and design assumptions before it can be validated.
+- The Apps Script creates a Google Slides deck when run by the user in Google Apps Script; no live Google Slides URL is embedded.
+
+## Suggested interview explanation
+
+"I built a synthetic lifecycle analytics case study for a bill-payment product. I generated 100,000 users, created RFM scores and segments, modelled a treatment-arm campaign scenario, and calculated contribution margin after campaign costs. I also wrote PostgreSQL templates for RFM, cohort retention and experiment reporting. The key limitation is that the uplift and retention curves are illustrative assumptions, not results from a live experiment."
+
+## Disclaimer
+
+Independent educational portfolio project by Adarsh Kumar. Not affiliated with, endorsed by, or based on confidential information from CRED.
