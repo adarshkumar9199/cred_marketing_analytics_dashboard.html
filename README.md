@@ -75,10 +75,10 @@ The intended project package is:
 | File | Purpose | Repository status |
 |---|---|---|
 | `README.md` | Project overview, methodology and interpretation | Published |
-| `index.html` | Interactive executive dashboard with RFM, retention and ROI views | Pending source file |
-| `cred_marketing_analytics_dashboard.html` | Dashboard source / alternate entry file | Pending source file |
-| `cred_retention_simulation.py` | Reproducible synthetic simulation (seed 42, N=100,000) | Pending source file |
-| `cred_rfm_analytics.sql` | SQL for RFM scoring, cohort retention and attribution | Pending source file |
+| `index.html` | Interactive executive dashboard with RFM, retention and ROI views | Published |
+| `cred_marketing_analytics_dashboard.html` | Alternate dashboard filename | Not added; `index.html` is the GitHub Pages entry point |
+| `cred_retention_simulation.py` | Reproducible synthetic simulation (seed 42, N=100,000) | Pending standalone file; a code excerpt is embedded in the dashboard |
+| `cred_rfm_analytics.sql` | SQL for RFM scoring, cohort retention and attribution | Pending standalone file; a query excerpt is embedded in the dashboard |
 | `create_cred_deck.gs` | Google Apps Script for an 8-slide executive deck | Pending source file |
 
 ## 5. Dashboard
@@ -130,3 +130,8 @@ Until these are added, this README documents the intended analytical design and 
 ---
 
 **Portfolio disclaimer:** This is an independently created, synthetic growth and product analytics case study for learning and portfolio demonstration. It is not affiliated with, endorsed by, or based on confidential information from CRED.
+
+
+## Dashboard implementation notes
+
+The committed dashboard uses Chart.js from jsDelivr and includes RFM segment CM2, a 60-day retention comparison, a campaign-cost sensitivity slider, and embedded Python/SQL code excerpts. The embedded snippets are illustrative excerpts, not yet a separately executable and validated analytics pipeline. In particular, the Python excerpt includes a calibrated-totals comment rather than code that independently reconciles those totals; the standalone simulation and SQL files remain necessary for full reproducibility.
