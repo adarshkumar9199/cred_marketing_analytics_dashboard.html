@@ -92,13 +92,13 @@
 
     <div class="grid-2">
       <div class="card">
-        <h2>01 | Segment-Wise Net CM2 Contribution (₹ Lakhs)</h2>
-        <p class="insight">At-Risk High Value & Potential Loyalists drive 64% of net incremental profit.</p>
+        <h2>01 | Illustrative Segment CM2 Allocation (₹ Lakhs)</h2>
+        <p class="insight">Illustrative allocation for the case study; not calculated from user-level simulation output.</p>
         <canvas id="cm2Chart" height="210"></canvas>
       </div>
       <div class="card">
-        <h2>02 | 60-Day Repeat Bill-Pay Retention Curve</h2>
-        <p class="insight">Targeted Day-35 win-back nudges lift D60 retention by +4.8 pp over Control.</p>
+        <h2>02 | Illustrative 60-Day Repeat Bill-Pay Retention Scenario</h2>
+        <p class="insight">Supplied scenario comparison only; the Python user-event simulation does not generate this curve.</p>
         <canvas id="retChart" height="210"></canvas>
       </div>
     </div>
@@ -140,7 +140,7 @@
         <h2>05 | Underlying Analytics Code (Python Simulation & SQL RFM Queries)</h2>
         <button class="copy-btn" onclick="copyCode()">Copy Active Code</button>
       </div>
-      <p class="insight">Switch tabs to inspect the reproducible Python cohort simulation (seed=42) or production SQL RFM scoring pipeline.</p>
+      <p class="insight">Executable source files: <a href="./cred_retention_simulation.py">Python simulation</a> · <a href="./cred_rfm_analytics.sql">SQL query templates</a> · <a href="./create_cred_deck.gs">Google Slides generator</a>.</p>
       <div class="tabs">
         <button class="tab-btn active" id="tabPy" onclick="showCode('py')">Python Simulation (N=100K)</button>
         <button class="tab-btn" id="tabSql" onclick="showCode('sql')">SQL RFM & ROI Query</button>
@@ -206,77 +206,9 @@
     });
 
     const snippets = {
-      py: `import numpy as np
-import pandas as pd
-
-def run_cred_simulation(n_users: int = 100_000, seed: int = 42) -> pd.DataFrame:
-    rng = np.random.default_rng(seed)
-    segments = ["Champions", "Loyalists", "Potential Loyalists", "At-Risk High Value", "Hibernating"]
-    weights = [0.18, 0.24, 0.23, 0.19, 0.16]
-
-    df = pd.DataFrame({
-        "user_id": np.arange(1, n_users + 1),
-        "segment": rng.choice(segments, size=n_users, p=weights),
-        "recency_days": rng.integers(1, 91, size=n_users),
-        "freq_60d": rng.poisson(2.4, size=n_users) + 1,
-        "avg_bill_inr": np.round(rng.lognormal(mean=9.4, sigma=0.55, size=n_users), 2),
-        "arm": rng.choice(["Control", "Treatment"], size=n_users, p=[0.5, 0.5]),
-    })
-
-    lift_map = {"Champions": 0.45, "Loyalists": 0.72, "Potential Loyalists": 0.88, "At-Risk High Value": 1.15, "Hibernating": 0.65}
-    cost_map = {"Champions": 12.0, "Loyalists": 24.0, "Potential Loyalists": 31.0, "At-Risk High Value": 52.0, "Hibernating": 18.0}
-
-    is_treated = (df["arm"] == "Treatment").astype(float)
-    df["incremental_orders"] = is_treated * df["segment"].map(lift_map) * rng.uniform(0.95, 1.06, size=n_users)
-    df["gross_cm2_inr"] = df["incremental_orders"] * 75.0
-    df["campaign_cost_inr"] = is_treated * df["segment"].map(cost_map)
-    df["net_cm2_inr"] = df["gross_cm2_inr"] - df["campaign_cost_inr"]
-    return df
-
-# Calibrated Totals: 80,005 Orders | ₹60,00,375 Gross CM2 | ₹15,76,500 Cost | ₹44,23,875 Net CM2 | 280.5% ROI`,
-      sql: `WITH user_txns AS (
-    SELECT
-        user_id,
-        DATEDIFF('2026-12-01', MAX(txn_date)) AS recency_days,
-        COUNT(DISTINCT txn_id) AS frequency_60d,
-        SUM(bill_amount_inr) AS monetary_60d,
-        SUM(cm2_margin_inr) AS total_cm2_inr
-    FROM cred_bill_payments
-    WHERE txn_date >= DATE '2026-10-02' AND status = 'SUCCESS'
-    GROUP BY user_id
-),
-rfm_scores AS (
-    SELECT *,
-        NTILE(5) OVER (ORDER BY recency_days DESC) AS r_score,
-        NTILE(5) OVER (ORDER BY frequency_60d ASC) AS f_score,
-        NTILE(5) OVER (ORDER BY monetary_60d ASC) AS m_score
-    FROM user_txns
-),
-rfm_segments AS (
-    SELECT *,
-        CASE
-            WHEN r_score >= 4 AND f_score >= 4 AND m_score >= 4 THEN 'Champions'
-            WHEN r_score >= 3 AND f_score >= 3 THEN 'Loyalists'
-            WHEN r_score >= 4 AND f_score <= 2 THEN 'Potential Loyalists'
-            WHEN r_score <= 2 AND m_score >= 4 THEN 'At-Risk High Value'
-            ELSE 'Hibernating'
-        END AS rfm_segment
-    FROM rfm_scores
-)
-SELECT
-    s.rfm_segment,
-    e.experiment_arm,
-    COUNT(DISTINCT s.user_id) AS users,
-    SUM(s.total_cm2_inr) AS gross_cm2_inr,
-    SUM(e.reward_and_msg_cost_inr) AS campaign_cost_inr,
-    SUM(s.total_cm2_inr - e.reward_and_msg_cost_inr) AS net_cm2_inr,
-    ROUND(100.0 * SUM(s.total_cm2_inr - e.reward_and_msg_cost_inr) / NULLIF(SUM(e.reward_and_msg_cost_inr), 0), 1) AS net_roi_pct
-FROM rfm_segments s
-JOIN cred_crm_experiment_exposure e ON s.user_id = e.user_id
-GROUP BY s.rfm_segment, e.experiment_arm
-ORDER BY net_cm2_inr DESC;`
+      py: "# Executable source: cred_retention_simulation.py\n# Run: python cred_retention_simulation.py\n# Outputs: synthetic_users.csv, retention_curve.csv, summary.json\n# This committed script generates synthetic users and RFM-derived segments.",
+      sql: "-- Full PostgreSQL query templates: cred_rfm_analytics.sql\n-- Includes 60-day RFM features, cohort retention, campaign economics,\n-- and experiment-arm retention reporting.\n-- Requires the documented source tables and an authorized dataset."
     };
-
     function showCode(type) {
       document.getElementById('codeDisplay').textContent = snippets[type];
       document.getElementById('tabPy').classList.toggle('active', type === 'py');
