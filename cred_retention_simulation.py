@@ -129,6 +129,19 @@ def simulate(n_users: int = N_USERS, seed: int = SEED) -> tuple[pd.DataFrame, di
         100 * totals["net_incremental_cm2_inr"] / totals["campaign_cost_inr"]
         if totals["campaign_cost_inr"] else 0.0
     )
+
+    # Reconciliation checks for the synthetic scenario.
+    assert users["user_id"].is_unique
+    assert users["segment"].isin(SEGMENTS).all()
+    assert totals["incremental_orders"] == orders_target
+    assert np.isclose(
+        totals["gross_incremental_cm2_inr"],
+        totals["incremental_orders"] * CM2_PER_INCREMENTAL_ORDER,
+    )
+    assert np.isclose(
+        totals["net_incremental_cm2_inr"],
+        totals["gross_incremental_cm2_inr"] - totals["campaign_cost_inr"],
+    )
     return users, totals
 
 
