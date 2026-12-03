@@ -92,7 +92,7 @@ The project brief describes an interactive dashboard containing:
 **Dashboard URL supplied in the brief:**  
 [Open the interactive dashboard](https://adarshkumar9199.github.io/cred_marketing_analytics_dashboard/)
 
-The dashboard URL has not yet been validated from this repository. The dashboard source file must be committed and GitHub Pages deployment checked before this can be treated as a live, working project link.
+The dashboard source is committed as `index.html`. The supplied GitHub Pages URL still needs a browser-side deployment check before it can be guaranteed live.
 
 ## 6. Methodology and reproducibility
 
@@ -101,15 +101,9 @@ The stated simulation setup is:
 - Random seed: 42.
 - Analytical components: RFM segmentation, cohort retention, campaign lift, campaign costs and incremental CM2 / ROI.
 
-To make the project fully reproducible, the repository still needs:
-1. The Python source code and dependency list.
-2. Definitions for synthetic user behaviour, order generation and segment thresholds.
-3. Baseline and treatment assumptions used to calculate incremental orders and CM2.
-4. The A/B sample-size calculation, including baseline retention and statistical test assumptions.
-5. SQL queries and a clearly documented input schema.
-6. The dashboard source and instructions for running or deploying it.
+To reproduce the synthetic user table, install `numpy` and `pandas`, then run `python cred_retention_simulation.py`. The script writes CSV and JSON outputs to an `outputs/` folder. The SQL file is a PostgreSQL reference and documents expected source tables. The Apps Script creates an editable 8-slide presentation when run from script.google.com. The headline A/B sample-size claim still requires its baseline retention and test assumptions to be supplied before it can be independently verified.
 
-Until these are added, this README documents the intended analytical design and the reported figures; it does not claim that the code can currently reproduce them.
+The Python script creates a reproducible synthetic cohort and reconciles aggregate scenario totals by design. Its generated user-level allocation is a modelling mechanism, not evidence that a real campaign would produce the same lift. The A/B sample-size calculation remains a stated design assumption rather than a verified statistical result.
 
 ## 7. Limitations
 
