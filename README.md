@@ -62,7 +62,7 @@ The SQL file contains PostgreSQL query templates. It documents expected table st
 Requirements: Python 3.10+ and NumPy and pandas.
 
 Command:
-**python -m pip install numpy pandas**
+**python -m pip install -r requirements.txt**
 
 Then run:
 **python cred_retention_simulation.py**
