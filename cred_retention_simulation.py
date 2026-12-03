@@ -21,7 +21,6 @@ SEGMENTS = [
     "Champions", "Loyalists", "Potential Loyalists",
     "At-Risk High Value", "Hibernating",
 ]
-SEGMENT_SHARES = [0.18, 0.24, 0.23, 0.19, 0.16]
 INCREMENTAL_ORDERS_TARGET = 80_005
 CM2_PER_INCREMENTAL_ORDER = 75.0
 GROSS_CM2_TARGET = 6_000_375.0
@@ -40,7 +39,6 @@ def build_users(n_users: int = N_USERS, seed: int = SEED) -> pd.DataFrame:
     rng = np.random.default_rng(seed)
     df = pd.DataFrame({
         "user_id": np.arange(1, n_users + 1),
-        "segment": rng.choice(SEGMENTS, size=n_users, p=SEGMENT_SHARES),
         "recency_days": rng.integers(1, 91, size=n_users),
         "frequency_60d": rng.poisson(2.4, size=n_users) + 1,
         "avg_bill_inr": np.round(rng.lognormal(mean=9.4, sigma=0.55, size=n_users), 2),
@@ -53,6 +51,25 @@ def build_users(n_users: int = N_USERS, seed: int = SEED) -> pd.DataFrame:
                             labels=[1, 2, 3, 4, 5]).astype(int)
     df["m_score"] = pd.qcut(df["avg_bill_inr"].rank(method="first"), 5,
                             labels=[1, 2, 3, 4, 5]).astype(int)
+
+    # Assign lifecycle segments from the RFM scores; do not sample segment
+    # labels independently of the underlying customer behaviour.
+    r, f, m = df["r_score"], df["f_score"], df["m_score"]
+    df["segment"] = np.select(
+        [
+            (r >= 4) & (f >= 4) & (m >= 4),
+            (r <= 2) & (m >= 4),
+            (r >= 3) & (f >= 3),
+            (r >= 4) & (f <= 2),
+        ],
+        [
+            "Champions",
+            "At-Risk High Value",
+            "Loyalists",
+            "Potential Loyalists",
+        ],
+        default="Hibernating",
+    )
     return df
 
 
